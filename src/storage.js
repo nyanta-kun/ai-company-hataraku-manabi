@@ -6,6 +6,7 @@
   var D = node ? require('./data.js') : root.Manabi.data;
   var TR = node ? require('./trace.js') : root.Manabi.trace;   // なぞりがきの保存の補正（trace.normalizeTrace）
   var DL = node ? require('./daylog.js') : root.Manabi.daylog;   // 日ごとの記録の補正（daylog.normalizeDays）
+  var R = node ? require('./rewards.js') : root.Manabi.rewards;   // しゃこの きっぷ の補正（rewards.tickets）
   var KEY = 'hataraku-manabi:v2', KEY_V1 = 'hataraku-manabi:v1', KEY_BROKEN = 'hataraku-manabi:v2:broken';
   var GAME_IDS = D.GAMES;
   var CAR_IDS = ['nekoguruma', 'forklift', 'gomi', 'shovel', 'bulldozer', 'dump', 'kyukyu', 'shoubousha', 'mizutank', 'hashigo', 'chodai',
@@ -43,7 +44,8 @@
       cleared: {},                                // 関門レベル → 初めて 4/4 した日
       promoted: {},                               // ステージ → 昇格した日
       days: {},                                   // 日付 → その日の合計（この端末の分。docs/design-daily-log.md 2.3）
-      daysOther: {}                               // ほかの端末の分を足したもの（端末の中だけ。クラウドから作り直せる。同 10.6）
+      daysOther: {},                              // ほかの端末の分を足したもの（端末の中だけ。クラウドから作り直せる。同 10.6）
+      garageTickets: R.TICKET_START                // しゃこで乗り物を動かせる回数（0〜10。端末の中だけ。クラウドには送らない。design-rewards 4.6）
     };
   }
   function num(v) { return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0; }
@@ -122,6 +124,7 @@
     d.practice = normalizePractice(raw.practice, d.levels.math, d.stats.math.sessions);
     d.days = DL.normalizeDays(raw.days);
     d.daysOther = DL.normalizeDays(raw.daysOther);
+    d.garageTickets = R.tickets(raw.garageTickets);
     return d;
   }
   // 数のレベルごとの出動の数。practice の無い（この機能より前の）子は、遊んだ記録から推す:
