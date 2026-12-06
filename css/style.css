@@ -154,6 +154,8 @@ canvas { display: block; }
 #g-tickets .tk.off { background: transparent; border-color: #b3a88f; border-style: dashed; }
 #g-tickets.shake { animation: shake .4s; }
 #g-count { font-size: 18px; font-weight: bold; color: #3a2b24; white-space: nowrap; }
+/* 320px（iPhone SE 初代など）: きっぷ と「○○で ふえるよ」を小さくして、見出しが 2 行以上にならないように */
+@media (max-width: 340px) { #g-tickets { gap: 1px; } #g-tickets .tk { width: 6px; height: 10px; border-width: 1px; } #sh-how { font-size: 12px; padding: 0 4px; } #sh-how canvas { width: 20px; height: 20px; } }
 @media (max-width: 400px) { #shelf-tabs { gap: 4px; padding: 4px 6px 6px; } #shelf-head { padding: 0 8px 4px; gap: 6px; } #sh-name { font-size: 16px; } }
 #g-tabs { display: flex; gap: 6px; }
 .gtab { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 10px; border-radius: 14px; background: #f7f1e3; border: 3px solid #8a7f6c; font-size: 16px; font-weight: bold; color: #3a2b24; }

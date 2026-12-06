@@ -247,7 +247,7 @@ applyReward(cards, scene, rng, rank, game)  // 今と同じく cards を書き�
 - **連打**: 走っている 1.5 秒の間に同じ乗り物を押しても何も起きない（押し直しで走り直すと、連打で一気に減るため）。
 - **0 まいのとき**: 押しても「タップ」の音だけで、乗り物は動かず、きっぷ の列が ゆれる。新しい声の文は足さない（声のパックを作り直す必要があるため。要るなら後で）。
 - **見せ方**: 棚の見出しの右（`#g-tickets`。「0 / 11」の左）に、黄色い きっぷ を枚数ぶん並べる（5 まいで折り返す）。数字は出さない（4.4）。0 まいは点線の枠を 1 つ。
-- **保存**: プロフィールの `garageTickets`（0〜10）。この機能より前の子・新しい子は 2 まいから。**端末の中だけ**（`practice`・`days` と同じ。クラウドの文書には入れないので `firestore.rules` は変えない）。
+- **保存**: プロフィールの `garageTickets`（0〜10）。この機能より前の子・新しい子は 2 まいから。**端末の中だけ**（`practice`・`days` と同じ。クラウドへの変換で外す〔`tests-rules/rules.test.js` の `toCloudProfile`、R4 の cloud.js も同じ〕ので `firestore.rules` は変えない）。
 - 純粋関数は `src/rewards.js` の `tickets`・`earnTickets`・`spendTicket`（試験: `tests/garage-tickets.test.js`）。
 - 保護者画面での切り替え（上限を外す・数を変える）は今回は入れない。様子を見て要れば足す。
 
