@@ -101,7 +101,16 @@
     return { r: r, cards: next };
   }
 
-  var api = { MAX_STARS: MAX_STARS, FIRST_CAR: FIRST_CAR, pickReward: pickReward, applyReward: applyReward };
+  // しゃこで乗り物を動かせる回数（きっぷ。押すと音が鳴って 1.5 秒走る）。出動を 1 回終えるごとに 2 まい増え、10 まいまで ためられる。
+  // 音で遊びすぎて出動しなくなったため（docs/design-rewards.md 4.6）。無い値（この機能より前の子）は 2 まいから
+  var TICKET_PER_SET = 2, TICKET_MAX = 10, TICKET_START = 2;
+  function tickets(v) { return (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.min(TICKET_MAX, Math.floor(v)) : TICKET_START; }
+  function earnTickets(v) { return Math.min(TICKET_MAX, tickets(v) + TICKET_PER_SET); }
+  // 1 まい使う。0 まいなら使えない（left は 0 のまま）
+  function spendTicket(v) { var n = tickets(v); return n > 0 ? { ok: true, left: n - 1 } : { ok: false, left: 0 }; }
+
+  var api = { MAX_STARS: MAX_STARS, FIRST_CAR: FIRST_CAR, pickReward: pickReward, applyReward: applyReward,
+    TICKET_PER_SET: TICKET_PER_SET, TICKET_MAX: TICKET_MAX, TICKET_START: TICKET_START, tickets: tickets, earnTickets: earnTickets, spendTicket: spendTicket };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.Manabi = root.Manabi || {}; root.Manabi.rewards = api; }
 })(typeof window !== 'undefined' ? window : globalThis);

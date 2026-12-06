@@ -783,6 +783,7 @@
     var st = data.stats;
     st.sessions++; st.trace.sessions++;
     var r = grantReward(trun.scene, stageIdx(), 'trace');   // 階段（afterSession）は呼ばない。かく の棚は うみ
+    data.garageTickets = R.earnTickets(data.garageTickets);   // しゃこの きっぷ が 2 まい増える（10 まいまで）
     data.lastPlayed = todayStr();
     data.days = DL.recordSession(data.days, todayStr(), { game: trun.solo ? 'solo' : 'trace', reward: r, license: trun.license || '' });
     logTime();
@@ -818,6 +819,7 @@
     var res = LD.afterSession(data, game, run.level, run.firstTry, run.review, todayStr());
     replaceData(res.profile);
     var r = grantReward(run.scene, D.stageIndex(D.stageOf(run.level)), game);
+    data.garageTickets = R.earnTickets(data.garageTickets);   // しゃこの きっぷ が 2 まい増える（10 まいまで）
     data.lastPlayed = todayStr();
     var lvs = D.LEVELS[game];   // 自動で上がったときだけ記録する（下がったことは記録しない）
     data.days = DL.recordSession(data.days, todayStr(), { game: game, questions: P.QUESTIONS_PER_SESSION, firstTry: run.firstTry, up: lvs.indexOf(data.levels[game]) > lvs.indexOf(lvBefore) ? data.levels[game] : '', reward: r });
@@ -976,10 +978,15 @@
       el.addEventListener('click', function () {
         unlockOnce();
         if (!slot.n) { sfx('tap'); return; }
+        if (slot.drive >= 0) return;   // 走っている間に押し直しても数えない（連打で きっぷ が一気に減らないように）
+        var t = R.spendTicket(data.garageTickets);
+        if (!t.ok) { sfx('tap'); nudgeTickets(); return; }   // きっぷ が無いときは動かない。出動すると増える
+        data.garageTickets = t.left; save(); showTickets();
         slot.drive = now(); sfx(A.carSound(car.stage)); say(carYomi(car)); kick();
       });
     });
-    garageOpen.run = '';
+    garageOpen.run = '';   // ごほうびから来たときの 1 回は きっぷ を使わない
+    showTickets();
     // 棚の見出し: 棚の名前・そのゲームの絵（持っていない乗り物が残る棚だけ。きゅうじょたい は出さない）・数
     $('sh-name').textContent = sh.name;
     $('g-count').textContent = have + ' / ' + cars.length;
@@ -993,6 +1000,17 @@
     }
     showGarageTab();
     drawGarage();
+  }
+  // きっぷ（しゃこで乗り物を動かせる回数）を棚の見出しに並べる。数字は出さず、きっぷ の絵の数で見せる。0 まいのときは うすい枠を 1 つ
+  function showTickets() {
+    var box = $('g-tickets'), n = R.tickets(data.garageTickets), html = '';
+    for (var i = 0; i < Math.max(1, n); i++) html += '<i class="tk' + (n ? '' : ' off') + '"></i>';
+    box.innerHTML = html;
+    box.setAttribute('aria-label', 'のこり ' + n + ' かい');
+  }
+  function nudgeTickets() {
+    var box = $('g-tickets');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
   }
   function drawGarage() {
     var t = now(), busy = false;

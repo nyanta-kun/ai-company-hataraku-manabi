@@ -144,11 +144,18 @@ canvas { display: block; }
 .stab canvas { width: 36px; height: 36px; pointer-events: none; }
 .stab.sel { background: #16a085; border-color: #0e6b58; }
 #shelf-head { display: flex; align-items: center; gap: 8px; padding: 0 14px 4px; flex: none; background: #e4dccb; min-height: 30px; }
-#sh-name { font-size: 18px; font-weight: bold; color: #3a2b24; }
+#sh-name { font-size: 18px; font-weight: bold; color: #3a2b24; white-space: nowrap; }
 #sh-how { display: flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 8px; border-radius: 12px; background: #fff3d6; border: 2px solid #c9b98f; font-size: 13px; font-weight: bold; color: #3a2b24; }
 #sh-how[hidden] { display: none; }
 #sh-how canvas { width: 24px; height: 24px; }
-#g-count { margin-left: auto; font-size: 18px; font-weight: bold; color: #3a2b24; }
+/* きっぷ（しゃこで乗り物を動かせる回数。10 まいまで）。0 まいは うすい枠 1 つ。押したのに無いときは ゆれる */
+#g-tickets { margin-left: auto; flex: none; display: grid; grid-template-columns: repeat(5, auto); gap: 2px; align-content: center; }   /* 5 まいで折り返す（10 まいでも幅 50px ほど） */
+#g-tickets .tk { display: block; width: 8px; height: 13px; border-radius: 2px; background: #ffd23f; border: 2px solid #c98a00; }
+#g-tickets .tk.off { background: transparent; border-color: #b3a88f; border-style: dashed; }
+#g-tickets.shake { animation: shake .4s; }
+#g-count { font-size: 18px; font-weight: bold; color: #3a2b24; white-space: nowrap; }
+/* 320px（iPhone SE 初代など）: きっぷ と「○○で ふえるよ」を小さくして、見出しが 2 行以上にならないように */
+@media (max-width: 340px) { #g-tickets { gap: 1px; } #g-tickets .tk { width: 6px; height: 10px; border-width: 1px; } #sh-how { font-size: 12px; padding: 0 4px; } #sh-how canvas { width: 20px; height: 20px; } }
 @media (max-width: 400px) { #shelf-tabs { gap: 4px; padding: 4px 6px 6px; } #shelf-head { padding: 0 8px 4px; gap: 6px; } #sh-name { font-size: 16px; } }
 #g-tabs { display: flex; gap: 6px; }
 .gtab { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 10px; border-radius: 14px; background: #f7f1e3; border: 3px solid #8a7f6c; font-size: 16px; font-weight: bold; color: #3a2b24; }
@@ -302,7 +309,7 @@ div.dl-row.none, div.dl-row.old, div.dl-row.future { color: #9a8f7c; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ans.glow { animation: none; box-shadow: 0 0 18px 6px rgba(255,159,28,.6); }
-  .ans.shake { animation: none; }
+  .ans.shake, #g-tickets.shake { animation: none; }
 }
 
 /* タイトル: 上に絵、下にボタン（走る車がボタンに隠れない） */
